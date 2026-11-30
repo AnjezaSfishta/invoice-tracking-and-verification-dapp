@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import contractsRouter from "./routes/contracts";
+import { users } from "./db";
 
 dotenv.config();
 
@@ -11,6 +13,12 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.get("/api/users", (_req, res) => {
+  res.json(Array.from(users.values()));
+});
+
+app.use("/api/contracts", contractsRouter);
 
 const PORT = Number(process.env.PORT) || 4000;
 
