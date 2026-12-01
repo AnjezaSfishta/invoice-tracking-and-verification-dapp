@@ -2,10 +2,8 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Login from "./pages/Login.jsx";
-
-function Home() {
-  return <h1>Welcome</h1>;
-}
+import ContractsList from "./pages/ContractsList.jsx";
+import ContractDetails from "./pages/ContractDetails.jsx";
 
 export default function App() {
   return (
@@ -16,7 +14,15 @@ export default function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <Home />
+              <ContractsList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/contracts/:id"
+          element={
+            <ProtectedRoute>
+              <ContractDetails />
             </ProtectedRoute>
           }
         />
