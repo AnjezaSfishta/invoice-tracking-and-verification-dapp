@@ -10,17 +10,25 @@ function saveDeployment(addresses) {
   console.log("Saved addresses to", file);
 }
 
+async function deploy(name) {
+  const contract = await hre.ethers.deployContract(name);
+  await contract.waitForDeployment();
+  const address = await contract.getAddress();
+  console.log(`${name} deployed to:`, address);
+  return address;
+}
+
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
   console.log("Network:", hre.network.name);
   console.log("Deploying with account:", deployer.address);
 
-  const agreement = await hre.ethers.deployContract("ContractAgreement");
-  await agreement.waitForDeployment();
-  const agreementAddress = await agreement.getAddress();
-  console.log("ContractAgreement deployed to:", agreementAddress);
+  const addresses = {
+    ContractAgreement: await deploy("ContractAgreement"),
+    InvoiceRegistry: await deploy("InvoiceRegistry"),
+  };
 
-  saveDeployment({ ContractAgreement: agreementAddress });
+  saveDeployment(addresses);
 }
 
 main().catch((error) => {
