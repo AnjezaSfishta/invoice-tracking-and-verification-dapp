@@ -1,5 +1,6 @@
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import ConnectWallet from "./ConnectWallet.jsx";
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -14,6 +15,7 @@ export default function Layout() {
     <>
       <header className="navbar">
         <Link to="/">Contract Manager</Link>
+        <ConnectWallet />
         {user && (
           <div className="user">
             <span>
