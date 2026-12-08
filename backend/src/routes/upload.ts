@@ -1,5 +1,12 @@
 import { Router, Request, Response, NextFunction } from "express";
 import multer from "multer";
+import path from "path";
+import fs from "fs";
+import { randomUUID } from "crypto";
+
+// backend/uploads (punon edhe në src edhe në dist)
+export const UPLOAD_DIR = path.join(__dirname, "..", "..", "uploads");
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const router = Router();
 
@@ -12,8 +19,14 @@ const pdfOnly: multer.Options["fileFilter"] = (_req, file, cb) => {
   cb(null, true);
 };
 
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+  // Emër unik, që dy skedarë me emër të njëjtë të mos mbishkruhen
+  filename: (_req, _file, cb) => cb(null, `${randomUUID()}.pdf`),
+});
+
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage,
   limits: { fileSize: MAX_SIZE },
   fileFilter: pdfOnly,
 });
@@ -23,14 +36,15 @@ router.post("/", upload.single("file"), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No PDF uploaded (field name: file)" });
   }
+  const url = `${req.protocol}://${req.get("host")}/files/${req.file.filename}`;
   res.status(201).json({
     originalName: req.file.originalname,
+    fileName: req.file.filename,
     size: req.file.size,
-    mimeType: req.file.mimetype,
+    url,
   });
 });
 
-// Gabimet e multer (tip i gabuar, skedar shumë i madh etj.)
 router.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   res.status(400).json({ error: err.message });
 });
