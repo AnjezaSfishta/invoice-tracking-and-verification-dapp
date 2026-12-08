@@ -14,7 +14,10 @@ export default function Layout() {
   return (
     <>
       <header className="navbar">
-        <Link to="/">Contract Manager</Link>
+        <nav className="user">
+          <Link to="/">Contract Manager</Link>
+          {user && <Link to="/verify">Verify invoice</Link>}
+        </nav>
         <ConnectWallet />
         {user && (
           <div className="user">

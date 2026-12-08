@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Login from "./pages/Login.jsx";
 import ContractsList from "./pages/ContractsList.jsx";
 import ContractDetails from "./pages/ContractDetails.jsx";
+import VerifyInvoice from "./pages/VerifyInvoice.jsx";
 
 export default function App() {
   return (
@@ -23,6 +24,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ContractDetails />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/verify"
+          element={
+            <ProtectedRoute>
+              <VerifyInvoice />
             </ProtectedRoute>
           }
         />
