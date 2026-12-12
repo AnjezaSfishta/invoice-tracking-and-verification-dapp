@@ -1,34 +1,35 @@
-const hre = require("hardhat");
-const fs = require("fs");
-const path = require("path");
-
-function saveDeployment(addresses) {
-  const dir = path.join(__dirname, "..", "deployments");
-  fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `${hre.network.name}.json`);
-  fs.writeFileSync(file, JSON.stringify(addresses, null, 2));
-  console.log("Saved addresses to", file);
-}
-
-async function deploy(name) {
-  const contract = await hre.ethers.deployContract(name);
-  await contract.waitForDeployment();
-  const address = await contract.getAddress();
-  console.log(`${name} deployed to:`, address);
-  return address;
-}
+const fs = require("node:fs");
+const path = require("node:path");
+const { ethers, network } = require("hardhat");
 
 async function main() {
-  const [deployer] = await hre.ethers.getSigners();
-  console.log("Network:", hre.network.name);
-  console.log("Deploying with account:", deployer.address);
+  const [deployer] = await ethers.getSigners();
+  console.log(`Deploying to ${network.name} with ${deployer.address}`);
 
-  const addresses = {
-    ContractAgreement: await deploy("ContractAgreement"),
-    InvoiceRegistry: await deploy("InvoiceRegistry"),
+  const Registry = await ethers.getContractFactory("InvoiceRegistry");
+  const registry = await Registry.deploy();
+  await registry.waitForDeployment();
+
+  const Workflow = await ethers.getContractFactory("InvoiceWorkflow");
+  const workflow = await Workflow.deploy(await registry.getAddress());
+  await workflow.waitForDeployment();
+
+  const setup = await registry.setWorkflow(await workflow.getAddress());
+  await setup.wait();
+
+  const deployment = {
+    network: network.name,
+    chainId: Number((await ethers.provider.getNetwork()).chainId),
+    registry: await registry.getAddress(),
+    workflow: await workflow.getAddress(),
+    deployer: deployer.address,
+    deployedAt: new Date().toISOString()
   };
-
-  saveDeployment(addresses);
+  const outputPath = path.join(__dirname, "..", "deployments", `${network.name}.json`);
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, `${JSON.stringify(deployment, null, 2)}\n`);
+  console.log(`Deployment saved to ${outputPath}`);
+  console.log(JSON.stringify(deployment, null, 2));
 }
 
 main().catch((error) => {
