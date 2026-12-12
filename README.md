@@ -273,11 +273,21 @@ Në këtë pamje përdoruesi zgjidh PDF-në, vendos adresën e marrësit, shumë
 
 Pamja e detajeve shfaq statusin aktual dhe historikun e ndryshimeve on-chain. Çdo veprim përfshin statusin e ri, llogarinë që bëri ndryshimin, kohën dhe arsyen e mundshme.
 
+**Historia e auditimit:** Çdo ndryshim statusi ruhet në blockchain si historik i auditueshëm dhe shfaqet në faqen Historia.
+
 ### Verifikimi i PDF-së
 
-![Verifikimi i integritetit të PDF-së](docs/screenshots/04-verifikimi-pdf.png)
+![Tre rezultate verifikimi të PDF-së](docs/screenshots/04-verifikimi-tre-rezultate.png)
 
 Në këtë pamje ngarkohet një PDF për krahasim me hash-in e regjistruar në kontratë. Dokumenti i pandryshuar jep rezultat valid, ndërsa PDF-ja e modifikuar jep rezultat invalid.
+
+Demonstrimi përmban tre verifikime:
+
+1. `INV-0006`: PDF-i i pandryshuar i faturës jep rezultat **Valid**.
+2. `INV-0003`: një PDF që nuk i përket faturës jep rezultat **Invalid**.
+3. `INV-0004`: një dokument i modifikuar jep rezultat **Invalid**.
+
+Rezultatet ruhen lokalisht në shfletues dhe tregojnë faturën, wallet-in, hash-in e PDF-së, hash-in e blockchain-ut, rezultatin dhe kohën e verifikimit.
 
 ## Testimi
 
@@ -327,6 +337,3 @@ Jashtë sandbox-it lokal, seeder-i nuk duhet ekzekutuar kundër një rrjeti ku k
 - Smart kontrata kufizon veprimet sipas issuer-it dhe recipient-it.
 - Backend-i verifikon formatin PDF dhe përputhshmërinë e hash-it para ngarkimit IPFS.
 - Nuk ekspozohen private key ose PINATA JWT.
-
-
-

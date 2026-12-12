@@ -70,7 +70,13 @@ async function hashFile(file: File) {
 }
 
 export default function App() {
-  const [view, setView] = useState<View>("overview");
+  const [view, setView] = useState<View>(() => {
+    const path = window.location.pathname.replace(/^\/|\/$/g, "");
+    if (["overview", "register", "details", "actions", "verify"].includes(path)) {
+      return path as View;
+    }
+    return "overview";
+  });
   const [account, setAccount] = useState("");
   const [chainId, setChainId] = useState<bigint>();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -106,6 +112,19 @@ export default function App() {
     } catch (historyError) {
       setError(`Historiku i verifikimeve nuk u lexua: ${readableError(historyError)}`);
     }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.replace(/^\/|\/$/g, "");
+      setView(["overview", "register", "details", "actions", "verify"].includes(path)
+        ? path as View
+        : "overview");
+      setNotice("");
+      setError("");
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const connected = Boolean(account);
@@ -370,6 +389,8 @@ export default function App() {
       verifyFormRef.current?.reset();
     }
     if (view === "actions") setActionNote("");
+    const path = nextView === "overview" ? "/" : `/${nextView}`;
+    window.history.pushState({ view: nextView }, "", path);
     setView(nextView);
   };
 
